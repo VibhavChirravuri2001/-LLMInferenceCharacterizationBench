@@ -1,0 +1,13 @@
+{
+  "runtimes": [
+    "pytorch_eager",
+    "onnx_runtime",
+    "onnx_dynamic_batching",
+    "tensorrt_dynamic"
+  ],
+  "batch_sizes": [1, 4, 8, 16],
+  "input_lengths": [128, 512, 1024],
+  "concurrencies": [1, 4, 8, 16],
+  "requests_per_point": 120,
+  "seed": 11
+}

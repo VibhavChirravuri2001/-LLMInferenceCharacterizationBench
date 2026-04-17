@@ -13,7 +13,7 @@ Inference performance work in production systems is shaped by serving behavior:
 
 This repository is designed to sweep those conditions, capture latency and throughput metrics, and make runtime or serving strategy comparisons easier to reason about.
 
-## Planned capabilities
+## What it measures
 
 - Parameter sweeps over batch size, input length, and concurrency
 - Runtime/backend profiles for apples-to-apples comparisons
@@ -24,16 +24,22 @@ This repository is designed to sweep those conditions, capture latency and throu
   - ONNX Runtime vs TensorRT
   - Single-request serving vs dynamic batching
 
-## Initial scope
+## Current implementation
 
-The first implementation focuses on a reproducible benchmark harness with:
+The current repository includes:
 
 1. Config-driven sweep definitions
 2. Synthetic request generation for inference-like workloads
-3. Pluggable backend profiles
-4. Structured result export and summary reporting
+3. Built-in runtime profiles for:
+   - `pytorch_eager`
+   - `onnx_runtime`
+   - `onnx_dynamic_batching`
+   - `tensorrt_dynamic`
+4. Structured JSON result export
+5. Text and Markdown reporting
+6. CLI commands for running sweeps, rendering reports, and comparing scenarios
 
-This gives the repo a strong foundation for extending into real runtime-backed benchmarks later.
+The runner is intentionally simulation-first so the repository is reproducible on any machine while still surfacing realistic serving tradeoffs like batching gains, queue penalties, and memory growth.
 
 ## Repository layout
 
@@ -50,3 +56,50 @@ docs/
 python -m pip install -e .[dev]
 pytest
 ```
+
+## CLI usage
+
+List built-in runtime profiles:
+
+```bash
+llm-bench profiles
+```
+
+Run a sweep and emit both raw results and a Markdown report:
+
+```bash
+llm-bench run --config examples/sample_sweep.json --output results/run.json --report results/report.md
+```
+
+Render a text report from an existing result file:
+
+```bash
+llm-bench report --results results/run.json --format text
+```
+
+Compare runtimes for one operating point:
+
+```bash
+llm-bench compare --results results/run.json --batch-size 8 --input-length 512 --concurrency 8
+```
+
+## Example comparison story
+
+One interview-friendly story this repo supports well is:
+
+- Compare `onnx_runtime` vs `onnx_dynamic_batching`
+- Sweep `batch_size` across `1, 4, 8, 16`
+- Sweep `input_length` across `128, 512, 1024`
+- Sweep `concurrency` across `1, 4, 8, 16`
+- Show where dynamic batching improves throughput and where it hurts p95 due to batch formation delay
+
+That aligns directly with inference workload characterization work rather than generic model benchmarking.
+
+## Extension path
+
+The synthetic profiles are meant to be a bridge, not a dead end. The same interfaces can later back:
+
+- real ONNX Runtime session execution
+- TensorRT-backed benchmarks
+- Triton or custom inference server HTTP benchmarks
+- GPU memory telemetry capture from live runs
