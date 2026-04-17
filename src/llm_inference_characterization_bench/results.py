@@ -32,6 +32,13 @@ class BenchmarkResultPoint:
 class BenchmarkResultSet:
     results: list[BenchmarkResultPoint]
 
+    @classmethod
+    def from_json(cls, path: str | Path) -> "BenchmarkResultSet":
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        return cls(
+            results=[BenchmarkResultPoint(**item) for item in payload["results"]],
+        )
+
     def to_dict(self) -> dict[str, object]:
         return {"results": [result.to_dict() for result in self.results]}
 
