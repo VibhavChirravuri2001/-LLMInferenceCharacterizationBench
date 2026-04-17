@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-inference-characterization-bench"
+version = "0.1.0"
+description = "Benchmark and analysis harness for LLM inference serving behavior."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Vibhav Chirravuri" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
